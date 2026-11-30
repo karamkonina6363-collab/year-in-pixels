@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f6f3ed">
+<title>Year — Personal Pixel Tracker</title>
+<style>
+:root{--bg:#f5f2ec;--paper:#fffdf9;--ink:#292923;--muted:#89867e;--line:#e8e2d8;--empty:#e8e4ee;--accent:#292923}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+.app{max-width:620px;margin:auto;min-height:100vh;padding:23px 15px 40px}
+header{display:flex;justify-content:space-between;align-items:center;margin:5px 2px 20px}.eyebrow{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}h1{font-size:31px;letter-spacing:-.04em;margin:2px 0 0}.yearpick{border:1px solid var(--line);background:var(--paper);border-radius:12px;padding:9px 12px;color:var(--ink);font:inherit;font-size:13px}
+.categorybar{display:flex;gap:8px;overflow-x:auto;padding:2px 1px 14px;scrollbar-width:none}.categorybar::-webkit-scrollbar{display:none}
+.cat{border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:9px 14px;font-size:13px;white-space:nowrap;color:#69665f}.cat.active{background:#292923;color:white;border-color:#292923}.cat.add{border-style:dashed;background:transparent;color:#666}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:21px;padding:16px 12px;margin-bottom:13px;box-shadow:0 5px 18px #40351a08}
+.cardhead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 2px 13px}.cardhead h2{font-size:16px;margin:0}.hint{font-size:11px;color:var(--muted)}
+.actions{display:flex;gap:7px}.smallbtn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 9px;font-size:11px;color:#68655f}
+.legend{display:flex;gap:8px 12px;flex-wrap:wrap;margin:0 2px 14px}.legenditem{display:flex;align-items:center;gap:5px;font-size:11px;color:#777}.dot{width:10px;height:10px;border-radius:3px;display:inline-block}
+.months{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;margin-left:22px;margin-bottom:6px}.months span{text-align:center;font-size:9px;color:#969188;font-weight:600}
+.days{display:grid;gap:4px}.weekrow{display:grid;grid-template-columns:18px repeat(12,minmax(0,1fr));gap:4px;align-items:center}.daynum{font-size:9px;color:#aaa;text-align:right;padding-right:2px}.cell{aspect-ratio:1;border:0;border-radius:4px;background:var(--empty);padding:0;min-width:0;cursor:pointer}.cell:active{transform:scale(.88)}.cell.invalid{opacity:.22;cursor:default}
+.emptymsg{padding:30px 10px;text-align:center;color:var(--muted);font-size:13px}
+.bottomnote{text-align:center;color:#a09b91;font-size:11px;padding:5px 0 18px}
+.overlay{position:fixed;inset:0;background:#17171370;display:none;align-items:flex-end;justify-content:center;z-index:10}.overlay.show{display:flex}.sheet{background:var(--paper);border-radius:24px 24px 0 0;padding:20px 17px calc(22px + env(safe-area-inset-bottom));width:min(100%,620px);max-height:88vh;overflow:auto}.sheethead{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px}.sheet h3{margin:0;font-size:19px}.sheet p{margin:0 0 15px;color:var(--muted);font-size:12px}.close{border:0;background:#f0ede7;border-radius:50%;width:31px;height:31px;font-size:19px;color:#555}
+.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.choice{display:flex;align-items:center;gap:9px;border:1px solid var(--line);background:#fff;border-radius:13px;padding:12px 10px;text-align:left;color:#555;font-size:13px;min-width:0}.swatch{width:18px;height:18px;border-radius:6px;flex:none}.choice.selected{outline:2px solid #aaa;outline-offset:1px}
+.primary,.secondary,.danger{border:0;border-radius:12px;padding:12px 14px;font:inherit;font-size:13px}.primary{background:#292923;color:white}.secondary{background:#f0ede7;color:#555}.danger{background:#f8e8e8;color:#a44}.full{width:100%;margin-top:10px}
+.formrow{display:flex;gap:8px;align-items:center;margin:9px 0}.formrow input[type=text]{min-width:0;flex:1;border:1px solid var(--line);border-radius:11px;padding:11px;font:inherit;font-size:13px;background:#fff}.formrow input[type=color]{width:42px;height:40px;border:1px solid var(--line);border-radius:9px;background:white;padding:3px}.formrow button{flex:none}
+.sectionlabel{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin:17px 0 7px}.manageitem{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:12px;padding:8px;margin:7px 0;background:#fff}.manageitem input[type=text]{min-width:0;flex:1;border:0;outline:0;font:inherit;font-size:13px;background:transparent}.manageitem input[type=color]{width:34px;height:32px;border:0;padding:0;background:none}.iconbtn{border:0;background:#f3f0ea;border-radius:8px;padding:7px 9px;color:#666}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#292923;color:white;padding:10px 15px;border-radius:99px;font-size:12px;opacity:0;pointer-events:none;transition:.2s;z-index:20}.toast.show{opacity:1}
+@media(min-width:500px){.app{padding-top:30px}.months,.weekrow{gap:6px}.days{gap:6px}.cell{border-radius:6px}}
+</style></head>
+<body>
+<div class="app">
+<header><div><div class="eyebrow">your year, your way</div><h1>Year in Pixels.</h1></div><select class="yearpick" id="yearPick" aria-label="Year"></select></header>
+<div class="categorybar" id="categorybar"></div>
+<section class="card">
+<div class="cardhead"><div><h2 id="gridTitle">Mood</h2><div class="hint">Tap any day to add or change a pixel</div></div><div class="actions"><button class="smallbtn" id="manageBtn">Edit category</button></div></div>
+<div class="legend" id="legend"></div><div class="months" id="months"></div><div class="days" id="calendar"></div>
+<div class="emptymsg" id="emptyMsg" hidden>No options yet. Edit this category to add your own.</div>
+</section>
+<div class="bottomnote">A year made of little moments ♡</div>
+</div>
+<div class="overlay" id="dayOverlay"><div class="sheet"><div class="sheethead"><h3 id="dayTitle">Choose a pixel</h3><button class="close" data-close="dayOverlay">×</button></div><p id="daySub">Choose one of your custom options.</p><div class="choices" id="choices"></div><button class="secondary full" id="clearDay">Clear this day</button></div></div>
+<div class="overlay" id="manageOverlay"><div class="sheet"><div class="sheethead"><h3 id="manageTitle">Customize category</h3><button class="close" data-close="manageOverlay">×</button></div><p>Change the category name, add as many options as you like, and choose a colour for each one.</p>
+<div class="sectionlabel">Category name</div><div class="formrow"><input id="categoryName" type="text" maxlength="35" placeholder="e.g. Mood, Study, Guitar..."></div>
+<div class="sectionlabel">Your options</div><div id="optionEditor"></div><button class="secondary full" id="addOption">＋ Add an option</button>
+<div class="formrow" style="margin-top:17px"><button class="primary" id="saveCategory" style="flex:1">Save changes</button><button class="danger" id="deleteCategory">Delete category</button></div>
+</div></div>
+<div class="overlay" id="newOverlay"><div class="sheet"><div class="sheethead"><h3>New category</h3><button class="close" data-close="newOverlay">×</button></div><p>Create any tracker you want.</p><div class="formrow"><input id="newCategoryName" type="text" maxlength="35" placeholder="e.g. Guitar practice"></div><button class="primary full" id="createCategory">Create category</button></div></div>
+<div class="toast" id="toast"></div>
+<script>
+const monthNames=['J','F','M','A','M','J','J','A','S','O','N','D'];
+const defaultCategories=[
+{id:'mood',name:'Mood',options:[['Amazing','#d95b83'],['Good','#8bc99a'],['Okay','#83bfd0'],['Low','#e7aa70'],['Difficult','#aaa2c4']]},
+{id:'running',name:'Running',options:[['10 km+','#d95b83'],['6–9 km','#c96c9c'],['3–5 km','#8bc99a'],['1–2 km','#83bfd0'],['Intervals','#e7aa70']]},
+{id:'health',name:'Health',options:[['Well','#8bc99a'],['Cold','#d98da0'],['Fever','#c9a3c5'],['Headache','#e3d36b'],['Stomach pain','#df876e'],['Body pain','#e7aa70'],['Nausea','#d95b83']]},
+{id:'reading',name:'Reading',options:[['Read','#8bc99a'],['Studied','#83bfd0'],['Rest day','#aaa2c4']]}
+];
+const saved=JSON.parse(localStorage.getItem('year-pixels-custom-v2')||'null');
+let categories=saved?.categories||defaultCategories.map(c=>structuredClone(c));
+let records=saved?.records||{};
+let current=categories[0]?.id||null, activeYear=new Date().getFullYear(), editingId=null, selectedDay=null;
+const $=id=>document.getElementById(id);
+function persist(){localStorage.setItem('year-pixels-custom-v2',JSON.stringify({categories,records}));}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function toast(s){$('toast').textContent=s;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),1800);}
+function cat(){return categories.find(c=>c.id===current);}
+function recordKey(id,day){return `${activeYear}|${id}|${day}`;}
+function renderTabs(){
+ $('categorybar').innerHTML=categories.map(c=>`<button class="cat ${c.id===current?'active':''}" data-cat="${esc(c.id)}">${esc(c.name)}</button>`).join('')+`<button class="cat add" id="addCat">＋ Add</button>`;
+ $('categorybar').querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{current=b.dataset.cat;render();});
+ $('addCat').onclick=()=>{$('newCategoryName').value='';show('newOverlay');};
+}
+function render(){
+ renderTabs();const c=cat();$('gridTitle').textContent=c?.name||'Year';
+ $('manageBtn').style.display=c?'inline-block':'none';
+ $('legend').innerHTML=c?c.options.map(o=>`<span class="legenditem"><i class="dot" style="background:${o[1]}"></i>${esc(o[0])}</span>`).join(''):'';
+ $('months').innerHTML=monthNames.map(m=>`<span>${m}</span>`).join('');
+ let rows='';for(let d=1;d<=31;d++){let cells='';for(let m=0;m<12;m++){let valid=d<=new Date(activeYear,m+1,0).getDate(),day=`${m}-${d}`,val=records[recordKey(current,day)],opt=c?.options.find(o=>o[0]===val);cells+=`<button class="cell ${valid?'':'invalid'}" ${valid?`data-day="${day}" aria-label="${monthNames[m]} ${d}"`:'disabled'} style="${opt?`background:${opt[1]}`:''}"></button>`;}rows+=`<div class="weekrow"><span class="daynum">${d}</span>${cells}</div>`;}
+ $('calendar').innerHTML=rows;$('calendar').querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>openDay(b.dataset.day));
+ $('emptyMsg').hidden=!!(c&&c.options.length);
+}
+function show(id){$(id).classList.add('show')}function hide(id){$(id).classList.remove('show')}
+function openDay(day){if(!cat())return;selectedDay=day;let [m,d]=day.split('-');$('dayTitle').textContent=`${monthNames[+m]} ${d}, ${activeYear}`;$('choices').innerHTML=cat().options.map(([name,color])=>`<button class="choice" data-option="${esc(name)}"><i class="swatch" style="background:${color}"></i>${esc(name)}</button>`).join('');$('choices').querySelectorAll('[data-option]').forEach(b=>b.onclick=()=>{records[recordKey(current,selectedDay)]=b.dataset.option;persist();hide('dayOverlay');render();});show('dayOverlay');}
+$('clearDay').onclick=()=>{delete records[recordKey(current,selectedDay)];persist();hide('dayOverlay');render();};
+function editCategory(){let c=cat();if(!c)return;editingId=c.id;$('manageTitle').textContent='Edit '+c.name;$('categoryName').value=c.name;renderOptionEditor(c.options);show('manageOverlay');}
+function renderOptionEditor(options){$('optionEditor').innerHTML=options.map((o,i)=>`<div class="manageitem"><input type="text" maxlength="35" value="${esc(o[0])}" data-name="${i}" aria-label="Option name"><input type="color" value="${o[1]}" data-color="${i}" aria-label="Option colour"><button class="iconbtn" data-remove="${i}" aria-label="Remove option">×</button></div>`).join('');$('optionEditor').querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{let i=+b.dataset.remove;options.splice(i,1);renderOptionEditor(options);});}
+$('manageBtn').onclick=editCategory;
+$('addOption').onclick=()=>{let c=cat();let options=readOptions();options.push(['New option','#8bc99a']);renderOptionEditor(options);};
+function readOptions(){return [...$('optionEditor').querySelectorAll('.manageitem')].map(row=>[row.querySelector('[data-name]').value.trim(),row.querySelector('[data-color]').value]).filter(o=>o[0]);}
+$('saveCategory').onclick=()=>{let c=cat(),name=$('categoryName').value.trim(),opts=readOptions();if(!name){toast('Please enter a category name');return;}if(categories.some(x=>x.id!==c.id&&x.name.toLowerCase()===name.toLowerCase())){toast('That category already exists');return;}
+ const oldOpts=c.options.map(o=>o[0]);const renameMap={};oldOpts.forEach((oldLabel,i)=>{if(opts[i]&&opts[i][0])renameMap[oldLabel]=opts[i][0];});
+ // Migrate existing daily entries when an option is renamed, so logged pixels remain visible.
+ Object.keys(records).forEach(k=>{if(k.startsWith(`${activeYear}|${c.id}|`) && renameMap[records[k]]) records[k]=renameMap[records[k]];});
+ c.name=name;c.options=opts;persist();hide('manageOverlay');render();toast('Category saved');};
+$('deleteCategory').onclick=()=>{if(categories.length===1){toast('Keep at least one category');return;}if(!confirm('Delete this category and all its recorded pixels?'))return;categories=categories.filter(c=>c.id!==current);current=categories[0].id;persist();hide('manageOverlay');render();};
+$('createCategory').onclick=()=>{let name=$('newCategoryName').value.trim();if(!name){toast('Enter a category name');return;}if(categories.some(c=>c.name.toLowerCase()===name.toLowerCase())){toast('That category already exists');return;}let id='c'+Date.now();categories.push({id,name,options:[['Yes','#8bc99a'],['No','#d95b83']]});current=id;persist();hide('newOverlay');render();editCategory();};
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>hide(b.dataset.close));
+['dayOverlay','manageOverlay','newOverlay'].forEach(id=>$(id).addEventListener('click',e=>{if(e.target===$(id))hide(id)}));
+for(let y=activeYear-2;y<=activeYear+3;y++){let op=document.createElement('option');op.value=y;op.textContent=y;if(y===activeYear)op.selected=true;$('yearPick').append(op);}
+$('yearPick').onchange=()=>{activeYear=+$('yearPick').value;render();};
+render();
+</script></body></html>
