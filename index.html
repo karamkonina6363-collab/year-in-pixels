@@ -56,9 +56,9 @@ const defaultCategories=[
 const saved=JSON.parse(localStorage.getItem('year-pixels-custom-v2')||'null');
 let categories=saved?.categories||defaultCategories.map(c=>structuredClone(c));
 let records=saved?.records||{};
-let current=categories[0]?.id||null, activeYear=new Date().getFullYear(), editingId=null, selectedDay=null;
+let current=categories[0]?.id||null, activeYear=saved?.activeYear||2027, editingId=null, selectedDay=null;
 const $=id=>document.getElementById(id);
-function persist(){localStorage.setItem('year-pixels-custom-v2',JSON.stringify({categories,records}));}
+function persist(){localStorage.setItem('year-pixels-custom-v2',JSON.stringify({categories,records,activeYear}));}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function toast(s){$('toast').textContent=s;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),1800);}
 function cat(){return categories.find(c=>c.id===current);}
@@ -95,6 +95,6 @@ $('createCategory').onclick=()=>{let name=$('newCategoryName').value.trim();if(!
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>hide(b.dataset.close));
 ['dayOverlay','manageOverlay','newOverlay'].forEach(id=>$(id).addEventListener('click',e=>{if(e.target===$(id))hide(id)}));
 for(let y=activeYear-2;y<=activeYear+3;y++){let op=document.createElement('option');op.value=y;op.textContent=y;if(y===activeYear)op.selected=true;$('yearPick').append(op);}
-$('yearPick').onchange=()=>{activeYear=+$('yearPick').value;render();};
+$('yearPick').onchange=()=>{activeYear=+$('yearPick').value;persist();render();};
 render();
 </script></body></html>
